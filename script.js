@@ -14,14 +14,26 @@ document.getElementById('popup').addEventListener('click', function(e) {
   if (e.target === this) closePopup();
 });
 
+function showFormError(form, message) {
+  var error = document.createElement('p');
+  error.className = 'form-error';
+  error.setAttribute('role', 'alert');
+  error.textContent = message;
+  form.appendChild(error);
+}
+
 document.getElementById('popup-form').addEventListener('submit', function(e) {
   e.preventDefault();
-  var btn = this.querySelector('.btn-submit');
+  var form = this;
+  var btn = form.querySelector('.btn-submit');
+  var btnText = btn.textContent;
+  var oldError = form.querySelector('.form-error');
   var name    = document.getElementById('field-name').value;
   var phone   = document.getElementById('field-phone').value;
   var email   = document.getElementById('field-email').value;
   var consent = document.getElementById('field-consent').checked ? 'כן' : 'לא';
 
+  if (oldError) oldError.remove();
   btn.textContent = '...שולח';
   btn.disabled = true;
 
@@ -37,7 +49,10 @@ document.getElementById('popup-form').addEventListener('submit', function(e) {
       date:    new Date().toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })
     })
   })
-  .finally(function() {
+  .then(function(response) {
+    if (!response.ok) throw new Error('Webhook returned ' + response.status);
+  })
+  .then(function() {
     if (typeof fbq !== 'undefined') fbq('track', 'Lead');
     btn.textContent = '✓ נשלח!';
     btn.classList.add('success');
@@ -46,5 +61,9 @@ document.getElementById('popup-form').addEventListener('submit', function(e) {
         + '&phone=' + encodeURIComponent(phone)
         + '&email=' + encodeURIComponent(email);
     }, 700);
+  }, function() {
+    btn.textContent = btnText;
+    btn.disabled = false;
+    showFormError(form, 'השליחה לא הצליחה. בדקו את החיבור לאינטרנט ונסו שוב.');
   });
 });

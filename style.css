@@ -567,6 +567,7 @@ footer .builder-img { width: 220px; display: block; }
 }
 .btn-submit:hover { background: #fff; color: #000; }
 .btn-submit.success { background: linear-gradient(180deg,#22c55e,#16a34a); border-color: transparent; }
+.form-error { margin-top: 12px; font-size: 15px; font-weight: 600; text-align: center; color: #b91c1c; }
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 1024px) {
